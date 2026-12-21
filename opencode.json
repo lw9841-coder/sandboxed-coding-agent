@@ -1,18 +1,30 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "venice/deepseek-v4-1-flash",
+  "model": "api/deepseek-v4-1-flash",
+  "small_model": "api/deepseek-v4-1-flash",
   "autoupdate": false,
   "share": "disabled",
   "provider": {
-    "venice": {
+    "api": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Venice",
-      "options": { "baseURL": "https://api.venice.ai/api/v1", "apiKey": "{env:AGENT_API_KEY}" },
+      "options": {
+        "baseURL": "https://api.venice.ai/api/v1",
+        "apiKey": "{env:AGENT_API_KEY}"
+      },
       "models": {
-        "deepseek-v4-1-flash": { "name": "DeepSeek V4.1 Flash" },
-        "qwen3-coder-480b-a35b-instruct-turbo": { "name": "Qwen3 Coder 480B" }
+        "deepseek-v4-1-flash": {
+          "name": "DeepSeek V4.1 Flash"
+        },
+        "qwen3-coder-480b-a35b-instruct-turbo": {
+          "name": "Qwen3 Coder 480B"
+        }
       }
     }
   },
-  "permission": { "bash": "ask", "edit": "ask", "webfetch": "ask" }
+  "permission": {
+    "bash": "ask",
+    "edit": "ask",
+    "webfetch": "ask"
+  }
 }

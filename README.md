@@ -13,6 +13,7 @@ It runs [OpenCode](https://opencode.ai) inside a Docker container, talks to any 
 | The API key leaks | The key lives in Keychain, not in `.env`. A `.env` in the project would be readable by the agent itself. It's passed to the container by name, so it doesn't show up in `ps`. |
 | The agent runs commands or edits on its own | Shell, edit and web-fetch actions all ask first (`"permission": "ask"`). |
 | A surprise update changes behavior | OpenCode is pinned to one version, auto-update is off, and session sharing is disabled. |
+| Hidden calls to other models | OpenCode names each chat with a separate "small model" call. `small_model` is set to the same model, so no prompt goes to a provider default you didn't pick. |
 
 ## Setup (macOS)
 
