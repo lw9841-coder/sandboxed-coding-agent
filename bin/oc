@@ -1,0 +1,23 @@
+#!/bin/zsh
+# Sandboxed coding agent: OpenCode in Docker. It sees ONLY the folder you run it from.
+set -e
+repo=${0:A:h:h}                 # this repo (works through a symlink in ~/bin)
+image=agent-sandbox
+keychain_service=agent-sandbox-key
+# Folders the agent must never be pointed at. Add your own private ones here.
+blocked=(Desktop Documents Downloads Library Pictures Movies Music)
+
+here=${PWD:A}
+[[ $here == $HOME ]] && { echo "oc: not in your home folder itself. cd into one project first."; exit 1; }
+[[ $here == $HOME/* ]] || { echo "oc: only runs inside a project under your home folder."; exit 1; }
+rel=${here#$HOME/}
+[[ $rel == .* ]] && { echo "oc: blocked: hidden folders hold config and secrets."; exit 1; }
+(( ${blocked[(Ie)${rel%%/*}]} )) && { echo "oc: blocked folder (~/${rel%%/*})."; exit 1; }
+[[ -n $OC_DRY_RUN ]] && { echo "oc: ok $here"; exit 0; }   # used by tests/selftest.sh
+
+key=$(security find-generic-password -s $keychain_service -w 2>/dev/null) || {
+  echo "oc: no API key yet. Run:  security add-generic-password -a \"\$USER\" -s $keychain_service -w"; exit 1; }
+docker image inspect $image >/dev/null 2>&1 || docker build -t $image "$repo"
+export AGENT_API_KEY=$key       # passed by name, so the value never shows in `ps`
+exec docker run --rm -it -e AGENT_API_KEY -v agent-data:/home/node/.local/share/opencode \
+  -v "$here":/work -w /work $image "$@"
